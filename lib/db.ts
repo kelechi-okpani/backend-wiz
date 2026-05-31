@@ -35,6 +35,7 @@ export async function connectDB() {
   try {
     // 1. Wait for the promise to resolve into a connection
     cached.conn = await cached.promise;
+    
     await seedAdmin(); 
     // await seedBackdatedUsers();
 

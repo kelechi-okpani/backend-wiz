@@ -7,6 +7,8 @@ import { corsOptionsResponse, corsResponse } from "@/lib/cors";
 // Prevent missing-model boundary schema errors during population phases
 import "@/lib/models/User";
 import "@/lib/models/InvestmentPlan";
+import { processInvestmentProfits } from "@/lib/scripts/investmentCron";
+
 
 export async function OPTIONS(request: NextRequest) {
   return corsOptionsResponse(request.headers.get("origin"));
@@ -28,6 +30,10 @@ export async function GET(req: NextRequest) {
     // 2. Connect DB
     await connectDB();
 
+      if (session.role === "ADMIN") {
+      await processInvestmentProfits();
+    }
+    
     // 3. Fetch Investments
     const investments = await Investment.find({})
       .populate("userId", "firstName lastName email")
