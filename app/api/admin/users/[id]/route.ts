@@ -50,3 +50,54 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
     return corsResponse({ error: "Update failed" }, 500, req);
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: RouteParams
+) {
+  try {
+    const session = await auth(req);
+
+    // Authorization Check
+    if (!session || session.role !== "ADMIN") {
+      return corsResponse({ error: "Forbidden" }, 403, req);
+    }
+
+    // Get user id
+    const { id } = await params;
+
+    if (!id) {
+      return corsResponse(
+        { error: "Missing user identifier target" },
+        400,
+        req
+      );
+    }
+
+    await connectDB();
+
+    // Delete user
+    const deletedUser = await User.findByIdAndDelete(id).select("-password");
+
+    if (!deletedUser) {
+      return corsResponse({ error: "User not found" }, 404, req);
+    }
+
+    return corsResponse(
+      {
+        message: "User deleted successfully",
+        user: deletedUser,
+      },
+      200,
+      req
+    );
+  } catch (error) {
+    console.error("DELETE_USER_ERROR:", error);
+
+    return corsResponse(
+      { error: "Failed to delete user" },
+      500,
+      req
+    );
+  }
+}
