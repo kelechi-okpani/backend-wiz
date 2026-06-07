@@ -86,7 +86,11 @@ export async function POST(req: NextRequest) {
 
 
     const newPlan = await InvestmentPlan.create({
-      name: name.trim(),
+      name: {
+        $regex: `^${name.trim()}$`,
+        $options: "i",
+     },
+      // name: name.trim(),
       minAmount: Number(minAmount),
       maxAmount: Number(maxAmount),
       roiPercentage: Number(roiPercentage),
