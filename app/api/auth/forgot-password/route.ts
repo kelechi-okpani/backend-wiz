@@ -31,13 +31,17 @@ export async function POST(req: NextRequest) {
     const resetToken = crypto.randomBytes(32).toString("hex");
     const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
 
-    user.resetPasswordToken = hashedToken;
-    user.resetPasswordExpires = new Date(Date.now() + 3600000); // 1 hour
-    await user.save();
+      user.resetPasswordToken = hashedToken;
+      user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
+      await user.save({validateBeforeSave: false});
 
+   // NEXTAUTH_BASE_URL
     // const resetUrl = `${process.env.NEXTAUTH_URL}/reset-password?token=${resetToken}`;
-    const resetUrl = `http://localhost:3000/auth/reset-password?token=${resetToken}`;
+    // const resetUrl = `http://localhost:3000/auth/reset-password?token=${resetToken}`;
     
+    const baseUrl = process.env.NEXTAUTH_BASE_URL || process.env.NEXT_PUBLIC_APP_URL;
+    const resetUrl =  `${baseUrl}/auth/reset-password?token=${resetToken}`;
+
     const emailHtml = `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto;">
         <h2>Password Reset Request</h2>
