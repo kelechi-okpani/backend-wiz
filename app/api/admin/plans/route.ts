@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       name: {
         $regex: `^${name.trim()}$`,
         $options: "i",
-     },
+       },
       // name: name.trim(),
       minAmount: Number(minAmount),
       maxAmount: Number(maxAmount),

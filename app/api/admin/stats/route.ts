@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     // 2. Safe parallel execution (prevents full crash)
-    const results = await Promise.allSettled([
+    const results:any =  Promise.allSettled([
       User.find({ role: { $ne: "SUPER_ADMIN" } })
         .sort({ createdAt: -1 })
         .lean(),
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     // 3. Log failures (VERY IMPORTANT for debugging)
-    results.forEach((result, index) => {
+    results.forEach((result:any, index:any) => {
       if (result.status === "rejected") {
         console.error(`QUERY ${index} FAILED:`, result.reason);
       }
@@ -112,6 +112,8 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+
+
 // import { NextRequest } from "next/server";
 // import { auth } from "@/lib/auth";
 // import { connectDB } from "@/lib/db";
